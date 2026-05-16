@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="あなたの推し活の熱量を測定する無料診断ツール。推し力スコア + 6タイプ判定 + 生涯コスト換算で「推し属性」がわかります。">
+<meta property="og:title" content="あなたの推し力 測定ツール｜6タイプ診断・無料">
+<meta property="og:description" content="推し活してる人全員が自分のタイプを知りたくなる無料診断">
+<meta property="og:type" content="website">
+<title>推し力測定ツール｜あなたの推し属性タイプを6種類から診断（無料）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #14141a;
+  --card: #1a1a22;
+  --card-hover: #22222c;
+  --card-border: #2a2a35;
+  --pink: #ff2d8a;
+  --pink-light: #ff5ca5;
+  --pink-dark: #cc1f6f;
+  --gold: #ffd54a;
+  --gold-dark: #c8a02d;
+  --text: #f0f0f0;
+  --text-dim: #a0a0a8;
+  --muted: #6a6a72;
+  --green: #2ecc71;
+  --cyan: #00bcd4;
+  --purple: #9b59b6;
+  --rose: #fb7185;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background: radial-gradient(ellipse at top, #1a0a14 0%, var(--bg) 60%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* === Animated Star Background === */
+.stars {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  opacity: 0;
+  animation: twinkle var(--dur, 4s) infinite ease-in-out;
+  box-shadow: 0 0 4px white;
+}
+
+.star.pink {
+  background: var(--pink-light);
+  box-shadow: 0 0 6px var(--pink);
+}
+
+.star.gold {
+  background: var(--gold);
+  box-shadow: 0 0 6px var(--gold);
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: var(--max-op, 0.8); transform: scale(1); }
+}
+
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+  padding-bottom: 80px;
+  position: relative;
+  z-index: 1;
+}
+
+/* === Header === */
+header {
+  text-align: center;
+  padding: 32px 8px 20px;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--pink) 0%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+header .subtitle {
+  color: var(--text-dim);
+  font-size: 0.92rem;
+}
+
+header .badge {
+  display: inline-block;
+  background: rgba(255,45,138,0.15);
+  border: 1px solid var(--pink);
+  color: var(--pink-light);
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  letter-spacing: 0.08em;
+}
+
+/* === Screen management === */
+.screen {
+  display: none;
+  animation: fadeIn 0.5s ease;
+}
+.screen.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === Card === */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  animation: slideUpFade 0.5s ease backwards;
+}
+
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card h2 .step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+  color: white;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+/* === Genre cards === */
+.genre-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.genre-card {
+  background: var(--bg2);
+  border: 2px solid var(--card-border);
+  border-radius: 10px;
+  padding: 12px 10px;
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+  color: var(--text);
+  transition: all 0.15s;
+}
+
+.genre-card:hover { border-color: var(--pink); background: var(--card-hover); }
+
+.genre-card.selected {
+  background: linear-gradient(135deg, rgba(255,45,138,0.18), rgba(255,45,138,0.05));
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(255,45,138,0.2);
+}
+
+.genre-card .emoji { font-size: 1.6rem; line-height: 1; margin-bottom: 4px; display: block; }
+.genre-card .name { font-size: 0.85rem; font-weight: 700; }
+
+/* === Option buttons === */
+.opt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.opt-btn {
+  flex: 1 1 auto;
+  min-width: 90px;
+  padding: 11px 12px;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  text-align: center;
+}
+
+.opt-btn:hover { border-color: var(--pink); background: var(--card-hover); }
+
+.opt-btn.active {
+  background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+  border-color: var(--pink);
+  color: white;
+  box-shadow: 0 2px 8px rgba(255,45,138,0.3);
+}
+
+/* === Behavior checks === */
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.check-item {
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text);
+  text-align: left;
+  display: grid;
+  grid-template-columns: 28px 1fr 22px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  transition: all 0.15s;
+}
+
+.check-item:hover { border-color: var(--pink); }
+
+.check-item.checked {
+  background: linear-gradient(135deg, rgba(255,45,138,0.12), rgba(255,45,138,0.04));
+  border-color: var(--pink);
+}
+
+.check-item .emoji { font-size: 1.2rem; line-height: 1; }
+.check-item .check-icon {
+  width: 22px; height: 22px;
+  border: 2px solid var(--card-border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: white;
+  background: transparent;
+}
+
+.check-item.checked .check-icon {
+  background: var(--pink);
+  border-color: var(--pink);
+}
+
+.check-item.checked .check-icon::before { content: '✓'; }
+
+.check-counter {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  margin-top: 8px;
+}
+
+.check-counter strong { color: var(--gold); }
+
+/* === Text input === */
+input[type="text"] {
+  width: 100%;
+  padding: 14px;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(255,45,138,0.18);
+}
+
+input::placeholder { color: var(--muted); }
+
+.tip {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+
+/* === Big calc button === */
+.calc-btn {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+  border: none;
+  border-radius: 14px;
+  color: white;
+  font-size: 1.15rem;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: inherit;
+  letter-spacing: 0.05em;
+  box-shadow: 0 6px 20px rgba(255,45,138,0.35);
+  transition: transform 0.1s;
+  margin-top: 8px;
+}
+
+.calc-btn:active { transform: scale(0.98); }
+
+/* === Loading screen === */
+.loading-wrap {
+  text-align: center;
+  padding: 80px 20px;
+  position: relative;
+  min-height: 400px;
+}
+
+.loading-text {
+  color: var(--gold);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-top: 30px;
+  letter-spacing: 0.2em;
+  animation: loadingPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes loadingPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.loading-stars {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto;
+}
+
+.lstar {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--pink);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--pink);
+  animation: converge 2.5s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+.lstar:nth-child(even) {
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+}
+
+@keyframes converge {
+  0% { transform: translate(var(--sx), var(--sy)) scale(1); opacity: 0; }
+  20% { opacity: 1; }
+  80% { transform: translate(0, 0) scale(0.5); opacity: 0.8; }
+  100% { transform: translate(0, 0) scale(0); opacity: 0; }
+}
+
+/* === Result screen === */
+.score-hero {
+  background: linear-gradient(135deg, #2a0a1a 0%, #1a0510 100%);
+  border: 2px solid var(--pink);
+  border-radius: 18px;
+  padding: 36px 16px;
+  text-align: center;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 32px rgba(255,45,138,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.score-hero::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(255,45,138,0.12) 0%, transparent 50%);
+  animation: pulse 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.6; }
+}
+
+.score-hero .label-top {
+  font-size: 0.95rem;
+  color: var(--gold);
+  margin-bottom: 8px;
+  position: relative;
+  font-weight: 700;
+}
+
+.score-hero .score-num {
+  font-size: clamp(4rem, 18vw, 6rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--pink-light), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em;
+  font-feature-settings: "tnum";
+  line-height: 1;
+  position: relative;
+  text-shadow: 0 0 30px rgba(255,45,138,0.3);
+}
+
+.score-hero .score-unit {
+  font-size: 1.4rem;
+  color: var(--gold);
+  margin-top: 4px;
+  font-weight: 900;
+  position: relative;
+  letter-spacing: 0.1em;
+}
+
+.score-hero .score-max {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-top: 12px;
+  position: relative;
+}
+
+/* Type hero */
+.type-hero {
+  background: var(--card);
+  border: 2px solid var(--type-color, var(--pink));
+  border-radius: 18px;
+  padding: 30px 16px;
+  text-align: center;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 24px rgba(255,45,138,0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.type-hero::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(255,213,74,0.08) 0%, transparent 50%);
+  animation: pulse 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.type-hero .label-line {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+  position: relative;
+}
+
+.type-hero .type-emoji {
+  font-size: 3.2rem;
+  margin: 8px 0;
+  position: relative;
+  text-shadow: 0 0 24px rgba(255,213,74,0.4);
+  display: inline-block;
+  animation: bounce 1.2s ease;
+}
+
+@keyframes bounce {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.type-hero .type-name {
+  font-size: clamp(1.4rem, 6vw, 1.9rem);
+  font-weight: 900;
+  color: var(--type-color, var(--pink-light));
+  margin-bottom: 8px;
+  position: relative;
+}
+
+.type-hero .type-core {
+  font-size: 1rem;
+  color: var(--gold);
+  font-weight: 700;
+  font-style: italic;
+  position: relative;
+}
+
+/* Section */
+.sec-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  animation: fadeInUp 0.6s ease backwards;
+}
+
+.sec-card h3 {
+  font-size: 1rem;
+  color: var(--gold);
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.sec-card p {
+  font-size: 0.92rem;
+  line-height: 1.85;
+  color: var(--text);
+  white-space: pre-line;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Aru-aru */
+.aruaru-list {
+  list-style: none;
+}
+
+.aruaru-list li {
+  padding: 10px 0 10px 28px;
+  font-size: 0.92rem;
+  color: var(--text);
+  position: relative;
+  border-bottom: 1px dashed rgba(255,255,255,0.08);
+  animation: slideInLeft 0.5s ease backwards;
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.aruaru-list li:last-child { border-bottom: none; }
+
+.aruaru-list li::before {
+  content: '✦';
+  position: absolute;
+  left: 6px;
+  color: var(--pink);
+  font-size: 0.95rem;
+}
+
+/* Funny point */
+.funny-card {
+  background: linear-gradient(135deg, rgba(255,213,74,0.15), rgba(255,45,138,0.08));
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  text-align: center;
+  font-weight: 900;
+  font-size: 1.05rem;
+  color: var(--gold);
+  position: relative;
+}
+
+.funny-card::before {
+  content: '😂';
+  position: absolute;
+  top: -16px;
+  left: 16px;
+  background: var(--bg);
+  padding: 0 8px;
+  font-size: 1.6rem;
+}
+
+/* Love message */
+.love-card {
+  background: linear-gradient(135deg, rgba(255,45,138,0.15), rgba(255,45,138,0.04));
+  border: 2px dashed var(--pink);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  position: relative;
+}
+
+.love-card .label {
+  font-size: 0.82rem;
+  color: var(--pink-light);
+  margin-bottom: 10px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.love-card .quote {
+  background: var(--bg2);
+  border-left: 4px solid var(--pink);
+  padding: 14px;
+  border-radius: 0 8px 8px 0;
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.love-card .footer-msg {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  text-align: center;
+  font-style: italic;
+}
+
+/* Cost section */
+.cost-card {
+  background: linear-gradient(135deg, #1a0a1a 0%, #0a0510 100%);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 14px;
+}
+
+.cost-card h3 {
+  color: var(--gold);
+  font-size: 1rem;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.cost-summary {
+  background: var(--bg2);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.cost-summary .lbl {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+.cost-summary .num {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--pink-light);
+  font-feature-settings: "tnum";
+  line-height: 1;
+}
+
+.cost-conv-list {
+  list-style: none;
+}
+
+.cost-conv-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px dashed rgba(255,255,255,0.08);
+  font-size: 0.92rem;
+}
+
+.cost-conv-list li:last-child { border-bottom: none; }
+
+.cost-conv-list .name { color: var(--text); }
+.cost-conv-list .qty {
+  color: var(--gold);
+  font-weight: 900;
+  font-feature-settings: "tnum";
+}
+
+.cost-message {
+  background: rgba(255,45,138,0.1);
+  border-left: 4px solid var(--pink);
+  padding: 12px 14px;
+  border-radius: 6px;
+  margin-top: 14px;
+  font-size: 0.88rem;
+  color: var(--text);
+  font-style: italic;
+}
+
+/* Style keywords */
+.style-card {
+  background: linear-gradient(135deg, rgba(155,89,182,0.12), rgba(0,188,212,0.06));
+  border: 1px solid var(--purple);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.style-card .label {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+
+.style-keywords {
+  font-size: clamp(1.1rem, 4.5vw, 1.4rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.05em;
+}
+
+/* Share */
+.share-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.share-btn {
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.share-btn:active { transform: scale(0.98); }
+.share-btn.copy { border-color: var(--gold); color: var(--gold); }
+.share-btn.x { background: #000; border-color: #fff; }
+
+/* Sister link */
+.sister-link {
+  background: var(--card);
+  border: 1px dashed var(--rose);
+  border-radius: 10px;
+  padding: 12px 14px;
+  text-align: center;
+  text-decoration: none;
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--rose);
+  margin: 14px 0;
+  transition: all 0.15s;
+}
+
+.sister-link:hover { background: var(--card-hover); }
+
+/* Retry */
+.retry-btn {
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 8px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--gold);
+  color: #1a1a1a;
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* Footer */
+footer {
+  margin-top: 32px;
+  padding: 20px 16px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+footer .quote {
+  color: var(--pink-light);
+  font-style: italic;
+  margin-bottom: 12px;
+  font-size: 0.88rem;
+}
+
+footer a { color: var(--rose); text-decoration: none; }
+
+@media (max-width: 380px) {
+  .genre-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Animated background stars -->
+<div class="stars" id="stars"></div>
+
+<div class="container">
+
+  <header>
+    <span class="badge">✨ 無料診断・6タイプ判定</span>
+    <h1>あなたの「推し力」<br>測定ツール</h1>
+    <p class="subtitle">推し属性タイプ + 推し力スコア + 生涯コスト換算</p>
+  </header>
+
+  <!-- INPUT SCREEN -->
+  <div class="screen active" id="input">
+
+    <!-- STEP 1: Genre -->
+    <div class="card" style="animation-delay: 0s;">
+      <h2><span class="step-num">1</span>推しのジャンル</h2>
+      <div class="genre-grid" id="genreGrid">
+        <button type="button" class="genre-card" data-key="idol"><span class="emoji">🎤</span><div class="name">アイドル<br>ボーカル</div></button>
+        <button type="button" class="genre-card" data-key="vtuber"><span class="emoji">🎮</span><div class="name">VTuber<br>配信者</div></button>
+        <button type="button" class="genre-card" data-key="actor"><span class="emoji">📺</span><div class="name">俳優<br>声優</div></button>
+        <button type="button" class="genre-card" data-key="band"><span class="emoji">🎵</span><div class="name">バンド<br>アーティスト</div></button>
+        <button type="button" class="genre-card" data-key="anime"><span class="emoji">📖</span><div class="name">アニメ<br>漫画キャラ</div></button>
+        <button type="button" class="genre-card" data-key="sports"><span class="emoji">⚽</span><div class="name">スポーツ<br>選手</div></button>
+        <button type="button" class="genre-card" data-key="stage"><span class="emoji">🎭</span><div class="name">2.5次元<br>舞台</div></button>
+        <button type="button" class="genre-card" data-key="other"><span class="emoji">🌟</span><div class="name">その他</div></button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Period -->
+    <div class="card" style="animation-delay: 0.05s;">
+      <h2><span class="step-num">2</span>推し歴</h2>
+      <div class="opt-row" id="periodRow">
+        <button type="button" class="opt-btn" data-key="p1">〜6ヶ月</button>
+        <button type="button" class="opt-btn" data-key="p2">6ヶ月〜1年</button>
+        <button type="button" class="opt-btn" data-key="p3">1〜3年</button>
+        <button type="button" class="opt-btn" data-key="p4">3〜5年</button>
+        <button type="button" class="opt-btn" data-key="p5">5年以上</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Monthly cost -->
+    <div class="card" style="animation-delay: 0.1s;">
+      <h2><span class="step-num">3</span>月の推し活費</h2>
+      <div class="opt-row" id="costRow">
+        <button type="button" class="opt-btn" data-key="c1">〜5,000円</button>
+        <button type="button" class="opt-btn" data-key="c2">〜1万円</button>
+        <button type="button" class="opt-btn" data-key="c3">〜3万円</button>
+        <button type="button" class="opt-btn" data-key="c4">〜5万円</button>
+        <button type="button" class="opt-btn" data-key="c5">5万円以上</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Behavior checks -->
+    <div class="card" style="animation-delay: 0.15s;">
+      <h2><span class="step-num">4</span>当てはまるもの全部選択（複数選択）</h2>
+      <div class="check-list" id="checkList">
+        <button type="button" class="check-item" data-key="goods"><span class="emoji">📦</span><span>グッズを買ったことがある</span><span class="check-icon"></span></button>
+        <button type="button" class="check-item" data-key="live"><span class="emoji">🎫</span><span>ライブ・イベントに行ったことがある</span><span class="check-icon"></span></button>
+        <button type="button" class="check-item" data-key="travel"><span class="emoji">✈️</span><span>遠征（交通費1万円以上）をしたことがある</span><span class="check-icon"></span></button>
+        <button type="button" class="check-item" data-key="sns"><span class="emoji">📱</span><span>推しのSNSを毎日チェックする</span><span class="check-icon"></span></button>
+        <button type="button" class="check-item" data-key="display"><span class="emoji">📸</span><span>グッズを部屋に飾っている</span><span class="check-icon"></span></button>
+        <button type="button" class="check-item" data-key="birthday"><span class="emoji">🎂</span><span>推しの誕生日をお祝いしたことがある</span><span class="check-icon"></span></button>
+        <button type="button" class="check-item" data-key="multi"><span class="emoji">🛒</span><span>同じグッズを複数個買ったことがある</span><span class="check-icon"></span></button>
+        <button type="button" class="check-item" data-key="friends"><span class="emoji">💬</span><span>推し仲間（相互・友達）がいる</span><span class="check-icon"></span></button>
+        <button type="button" class="check-item" data-key="letter"><span class="emoji">📝</span><span>ファンレター・メッセージを送ったことがある</span><span class="check-icon"></span></button>
+        <button type="button" class="check-item" data-key="lifestyle"><span class="emoji">🌙</span><span>推しのために生活リズムを変えたことがある</span><span class="check-icon"></span></button>
+      </div>
+      <div class="check-counter">選択中: <strong id="checkCount">0</strong>/10 項目</div>
+    </div>
+
+    <!-- STEP 5: Love message (optional) -->
+    <div class="card" style="animation-delay: 0.2s;">
+      <h2><span class="step-num">5</span>推しへの一言（任意）</h2>
+      <input type="text" id="loveMessage" placeholder="例: ありがとう、ずっと応援してる" maxlength="60">
+      <div class="tip">入力すると結果画面で「あなたの愛の言葉」として表示されます（任意）</div>
+    </div>
+
+    <button class="calc-btn" id="calcBtn">✨ 推し力を測定する</button>
+  </div>
+
+  <!-- LOADING SCREEN -->
+  <div class="screen" id="loading">
+    <div class="loading-wrap">
+      <div class="loading-stars" id="loadingStars"></div>
+      <div class="loading-text">あなたの推し属性を診断中…</div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="screen" id="result">
+    <div id="resultContent"></div>
+  </div>
+
+  <footer>
+    <div class="quote">
+      推し活は人生を豊かにします。<br>
+      無理のない範囲で、楽しんでください。
+    </div>
+    <div>
+      ※ 本診断はエンタメ目的のコンテンツです。<br>
+      ※ コスト換算は概算です。実際の費用は個人の活動スタイルにより異なります。<br>
+      ※ 推し活費が気になる方は <a href="../oshikatsu_limit_checker/index.html">推し活 年間出費 限界チェッカー</a> もご活用ください。
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast">コピーしました！</div>
+
+<script>
+'use strict';
+
+// === Star background ===
+function createStars() {
+  const wrap = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    const r = Math.random();
+    s.className = 'star' + (r > 0.85 ? ' gold' : r > 0.7 ? ' pink' : '');
+    const size = Math.random() * 2 + 1;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.setProperty('--dur', (2 + Math.random() * 5) + 's');
+    s.style.setProperty('--max-op', (0.4 + Math.random() * 0.6).toFixed(2));
+    s.style.animationDelay = (Math.random() * 5) + 's';
+    wrap.appendChild(s);
+  }
+}
+createStars();
+
+function createLoadingStars() {
+  const wrap = document.getElementById('loadingStars');
+  wrap.innerHTML = '';
+  for (let i = 0; i < 12; i++) {
+    const angle = (i / 12) * Math.PI * 2;
+    const sx = Math.cos(angle) * 100;
+    const sy = Math.sin(angle) * 100;
+    const s = document.createElement('div');
+    s.className = 'lstar';
+    s.style.left = '50%';
+    s.style.top = '50%';
+    s.style.setProperty('--sx', sx + 'px');
+    s.style.setProperty('--sy', sy + 'px');
+    s.style.animationDelay = (i * 0.1) + 's';
+    wrap.appendChild(s);
+  }
+}
+
+// === Data ===
+const PERIODS = {
+  p1: { label: '〜6ヶ月',     years: 0.5, score: 10 },
+  p2: { label: '6ヶ月〜1年', years: 1,   score: 20 },
+  p3: { label: '1〜3年',     years: 2,   score: 35 },
+  p4: { label: '3〜5年',     years: 4,   score: 50 },
+  p5: { label: '5年以上',    years: 7,   score: 70 },
+};
+
+const COSTS = {
+  c1: { label: '〜5,000円', monthly: 5000,  score: 10 },
+  c2: { label: '〜1万円',   monthly: 10000, score: 20 },
+  c3: { label: '〜3万円',   monthly: 30000, score: 40 },
+  c4: { label: '〜5万円',   monthly: 50000, score: 60 },
+  c5: { label: '5万円以上', monthly: 80000, score: 80 },
+};
+
+const GENRES = {
+  idol: 'アイドル', vtuber: 'VTuber・配信者', actor: '俳優・声優',
+  band: 'バンド・アーティスト', anime: 'アニメ・漫画', sports: 'スポーツ選手',
+  stage: '2.5次元・舞台', other: 'その他',
+};
+
+const TYPES = {
+  soul: {
+    emoji: '💫',
+    name: '魂の推し人',
+    color: '#ffd54a',
+    core: '推しはもう人生の一部',
+    desc: 'グッズ・遠征・課金・誕生日祝い。\n全部やってきた。\n推しがいない生活がもう想像できないレベルまで来ている。\n\nこれは「好き」を超えた話。\nあなたの人生の軸に、推しが組み込まれている。',
+    funny: 'この熱量、人間関係にも向けたら天下取れそう',
+    aruaru: [
+      '推しの誕生日は有給申請済み',
+      'グッズ収納のためにレイアウトを変えた',
+      '「推しのために生きている」が冗談じゃない',
+    ],
+  },
+  genchi: {
+    emoji: '🌟',
+    name: '現地主義の猛者',
+    color: '#9b59b6',
+    core: '感動は現場でしか生まれない',
+    desc: '交通費・宿泊費・チケット代。\n全部出してでも、生で見たい理由がある。\n\n画面越しでは伝わらない空気を、ちゃんと知っている。\nそれがあなたの推し活の核心。',
+    funny: '遠征費の計算が得意になった',
+    aruaru: [
+      '遠征スケジュールが先に埋まる',
+      '交通費の最安ルートを秒で調べられる',
+      '「現地行かないと後悔する」が口癖',
+    ],
+  },
+  kakin: {
+    emoji: '💰',
+    name: '課金の美学を知る者',
+    color: '#ff2d8a',
+    core: 'お金で愛を表現する流派',
+    desc: 'グッズ・投げ銭・有料会員。\n推しへの投資を惜しまないスタイル。\n\n「このお金は無駄じゃない」という確信がある。\n推しの活動を支えているのは、あなたたちのような人。',
+    funny: '「推し活費は経費」と言い張っている',
+    aruaru: [
+      '同じグッズを複数個持っている',
+      '限定品を見ると反射的に買ってしまう',
+      '「推しのためなら」という免罪符を持っている',
+    ],
+  },
+  info: {
+    emoji: '🎯',
+    name: '情報収集の鬼',
+    color: '#00bcd4',
+    core: '推し情報は誰より早く手に入れる',
+    desc: '毎日のSNSチェック。\n新情報が出たら即拡散。\n推し仲間との情報交換。\n\n推しへの愛が「知ること」「伝えること」に向いているタイプ。',
+    funny: '公式より早く情報を持っていることがある',
+    aruaru: [
+      '通知をオンにしているアカウントが多い',
+      '推し情報は寝てる間も見逃したくない',
+      '推し仲間への情報共有が生きがい',
+    ],
+  },
+  silent: {
+    emoji: '🌸',
+    name: '静かに深く愛でる人',
+    color: '#fb7185',
+    core: '騒がず、でも誰より深く好き',
+    desc: '大きな出費や遠征はしないかもしれない。\nでも毎日、推しのことを考えている。\n\n静かな推し活にも、ちゃんとした深さがある。\n数字に出ない愛が、一番強かったりする。',
+    funny: '控えめに見えて実は一番長く続いてる',
+    aruaru: [
+      'グッズより思い出を大切にするタイプ',
+      '推しへの愛を語るのは恥ずかしいけど確実に好き',
+      '誰よりも長く推し続けている自信がある',
+    ],
+  },
+  beginner: {
+    emoji: '🌱',
+    name: '推し活 入門中',
+    color: '#2ecc71',
+    core: 'これからが本番',
+    desc: 'まだ推し活の入り口にいる。\nでも気になっている。\nそれだけでもう十分。\n\n最初の「沼落ち」は突然やってくる。\n今がその手前かもしれない。',
+    funny: 'この診断を受けた時点でもう片足入ってる',
+    aruaru: [
+      '気づいたら検索してる時間が増えてきた',
+      '「ライブ行ってみようかな」と思い始めている',
+      '推し活している友達が羨ましくなってきた',
+    ],
+  },
+};
+
+const COMPARISONS = [
+  { name: 'ビジネスクラス海外旅行', unit: '回分', price: 500000 },
+  { name: 'MacBook Pro',         unit: '台分', price: 250000 },
+  { name: 'ディズニー年パス',     unit: '年分', price: 80000 },
+  { name: 'Nintendo Switch',     unit: '台分', price: 37000 },
+  { name: '焼肉食べ放題',         unit: '回分', price: 3000 },
+];
+
+// === State ===
+const state = {
+  genre: null,
+  period: null,
+  cost: null,
+  behaviors: new Set(),
+  loveMessage: '',
+};
+
+const $ = id => document.getElementById(id);
+
+// === Input handlers ===
+document.querySelectorAll('#genreGrid .genre-card').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#genreGrid .genre-card').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.genre = btn.dataset.key;
+  });
+});
+
+function setupOpts(containerId, stateKey) {
+  document.querySelectorAll(`#${containerId} .opt-btn`).forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll(`#${containerId} .opt-btn`).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state[stateKey] = btn.dataset.key;
+    });
+  });
+}
+setupOpts('periodRow', 'period');
+setupOpts('costRow', 'cost');
+
+document.querySelectorAll('#checkList .check-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.key;
+    if (state.behaviors.has(key)) {
+      state.behaviors.delete(key);
+      btn.classList.remove('checked');
+    } else {
+      state.behaviors.add(key);
+      btn.classList.add('checked');
+    }
+    $('checkCount').textContent = state.behaviors.size;
+  });
+});
+
+$('loveMessage').addEventListener('input', e => {
+  state.loveMessage = e.target.value.trim();
+});
+
+// === Calculation ===
+function calcScore() {
+  let score = 0;
+  if (state.period) score += PERIODS[state.period].score;
+  if (state.cost) score += COSTS[state.cost].score;
+  score += state.behaviors.size * 5;
+  return score;
+}
+
+function getType(score) {
+  const b = state.behaviors;
+  if (score >= 160) return 'soul';
+  if (score >= 130) {
+    if (b.has('travel')) return 'genchi';
+    if (state.cost === 'c4' || state.cost === 'c5' || b.has('multi')) return 'kakin';
+    return 'kakin';
+  }
+  if (score >= 100) {
+    if (b.has('sns') && b.has('friends')) return 'info';
+    return 'info';
+  }
+  if (score >= 70) return 'silent';
+  return 'beginner';
+}
+
+function getStyleKeywords() {
+  const b = state.behaviors;
+  const styles = [];
+  if (b.has('travel')) styles.push('現地派');
+  if (b.has('sns')) styles.push('情報収集型');
+  if (state.period === 'p3' || state.period === 'p4' || state.period === 'p5') styles.push('長期戦略型');
+  if (b.has('multi') || b.has('display')) styles.push('コレクター型');
+  if (b.has('letter') || b.has('friends')) styles.push('発信交流型');
+  if (b.has('birthday') || b.has('lifestyle')) styles.push('深愛型');
+  if (b.has('live')) styles.push('ライブ重視型');
+  if (state.cost === 'c4' || state.cost === 'c5') styles.push('課金強者型');
+
+  // Default fillers
+  if (styles.length === 0) {
+    styles.push('入門型', '探求中', 'これから');
+  } else if (styles.length < 3) {
+    if (!styles.includes('深愛型')) styles.push('愛情派');
+    if (styles.length < 3) styles.push('成長中');
+  }
+  return styles.slice(0, 3).join(' × ');
+}
+
+function calcCosts() {
+  const monthly = COSTS[state.cost].monthly;
+  const years = PERIODS[state.period].years;
+  const annual = monthly * 12;
+  const lifetime = annual * years;
+  return { monthly, annual, lifetime, years };
+}
+
+// === Calculate button ===
+$('calcBtn').addEventListener('click', () => {
+  if (!state.genre) { showToast('推しのジャンルを選んでください'); return; }
+  if (!state.period) { showToast('推し歴を選んでください'); return; }
+  if (!state.cost) { showToast('月の推し活費を選んでください'); return; }
+
+  showScreen('loading');
+  createLoadingStars();
+  setTimeout(() => showResult(), 3000);
+});
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// === Show Result ===
+function showResult() {
+  const score = calcScore();
+  const typeKey = getType(score);
+  const type = TYPES[typeKey];
+  const costs = calcCosts();
+  const styles = getStyleKeywords();
+  const genreName = GENRES[state.genre];
+
+  let html = `
+    <!-- Score hero -->
+    <div class="score-hero">
+      <div class="label-top">あなたの推し力</div>
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-unit">pt</div>
+      <div class="score-max">最高 200pt 中</div>
+    </div>
+
+    <!-- Type hero -->
+    <div class="type-hero" style="--type-color: ${type.color};">
+      <div class="label-line">あなたの推し属性タイプ</div>
+      <div class="type-emoji">${type.emoji}</div>
+      <div class="type-name">${type.name}</div>
+      <div class="type-core">「${type.core}」</div>
+    </div>
+
+    <!-- Description -->
+    <div class="sec-card" style="animation-delay: 0.1s;">
+      <h3>📖 タイプの説明</h3>
+      <p>${type.desc}</p>
+    </div>
+
+    <!-- Aruaru -->
+    <div class="sec-card" style="animation-delay: 0.2s;">
+      <h3>✦ このタイプあるある</h3>
+      <ul class="aruaru-list">
+        ${type.aruaru.map((a, i) => `<li style="animation-delay: ${0.3 + i * 0.15}s;">${a}</li>`).join('')}
+      </ul>
+    </div>
+
+    <!-- Funny point -->
+    <div class="funny-card">
+      ${type.funny}
+    </div>
+  `;
+
+  // Love message (if entered)
+  if (state.loveMessage) {
+    html += `
+      <div class="love-card">
+        <div class="label">💖 あなたの愛の言葉</div>
+        <div class="quote">「${escapeHTML(state.loveMessage)}」</div>
+        <div class="footer-msg">この気持ちを持ち続けている人が、推し活を支えています。</div>
+      </div>
+    `;
+  }
+
+  // Cost
+  let costList = '';
+  COMPARISONS.forEach(c => {
+    const qty = costs.lifetime / c.price;
+    let qStr;
+    if (qty >= 100) qStr = Math.floor(qty).toLocaleString();
+    else if (qty >= 10) qStr = qty.toFixed(1);
+    else if (qty >= 1) qStr = qty.toFixed(1);
+    else qStr = qty.toFixed(2);
+    costList += `<li><span class="name">${c.name}</span><span class="qty">${qStr} ${c.unit}</span></li>`;
+  });
+
+  html += `
+    <div class="cost-card">
+      <h3>💰 推し活コスト換算</h3>
+      <div class="cost-summary">
+        <div class="lbl">推し歴 ${costs.years}年・月¥${costs.monthly.toLocaleString()} で計算</div>
+        <div class="lbl">生涯コスト（概算）</div>
+        <div class="num">¥${Math.round(costs.lifetime).toLocaleString()}</div>
+      </div>
+      <ul class="cost-conv-list">${costList}</ul>
+      <div class="cost-message">
+        それだけの価値があると信じているから、続けられているんですよね。
+      </div>
+    </div>
+
+    <!-- Style keywords -->
+    <div class="style-card">
+      <div class="label">🎯 あなたの推し活スタイル診断</div>
+      <div class="style-keywords">${styles}</div>
+    </div>
+
+    <!-- Share -->
+    <div class="share-row">
+      <button class="share-btn copy" id="copyBtn">📋 結果コピー</button>
+      <button class="share-btn x" id="xBtn">𝕏 でシェア</button>
+    </div>
+
+    <!-- Sister tool -->
+    <a href="../oshikatsu_limit_checker/index.html" class="sister-link">
+      🎀 推し活費が気になった人はこちら → 推し活 年間出費 限界チェッカー
+    </a>
+
+    <button class="retry-btn" id="retryBtn">↺ もう一度診断する</button>
+  `;
+
+  $('resultContent').innerHTML = html;
+  showScreen('result');
+
+  // Animate score
+  animateNumber($('scoreNum'), score, v => Math.floor(v).toString());
+
+  // Bind events
+  $('copyBtn').addEventListener('click', () => copyText(buildShareText(score, type)));
+  $('xBtn').addEventListener('click', () => {
+    window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(buildShareText(score, type)), '_blank', 'noopener');
+  });
+  $('retryBtn').addEventListener('click', () => {
+    state.genre = null;
+    state.period = null;
+    state.cost = null;
+    state.behaviors.clear();
+    state.loveMessage = '';
+    document.querySelectorAll('.genre-card').forEach(b => b.classList.remove('selected'));
+    document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.check-item').forEach(b => b.classList.remove('checked'));
+    $('checkCount').textContent = '0';
+    $('loveMessage').value = '';
+    showScreen('input');
+  });
+}
+
+function escapeHTML(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function animateNumber(el, target, format) {
+  if (!el) return;
+  const duration = 1500;
+  const startTime = performance.now();
+  function tick(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = format(target * eased);
+    if (progress < 1) requestAnimationFrame(tick);
+    else el.textContent = format(target);
+  }
+  requestAnimationFrame(tick);
+}
+
+function buildShareText(score, type) {
+  return `推し力診断したら
+${type.emoji} ${type.name}（${score}pt）だった✨
+
+「${type.funny}」
+
+これ当たりすぎる…
+
+↓あなたのタイプは？（無料・3分）
+https://example.com/
+
+#推し力診断 #推し活 #推し`;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('📋 コピーしました！');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('📋 コピーしました！'); }
+    catch (err) { showToast('コピーに失敗しました'); }
+    document.body.removeChild(ta);
+  }
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+</script>
+
+</body>
+</html>
